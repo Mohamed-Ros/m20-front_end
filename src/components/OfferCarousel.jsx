@@ -4,13 +4,8 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { getActiveOffers, getPublicSettings } from '../services/api';
 import { useLanguage } from '../context/LanguageContext';
 
-const DEFAULT_SLIDES = [
-  { id: 'def-1', image: '/img/offers.png', alt: 'M20 Special Offers', link: '/offers' },
-  { id: 'def-2', image: '/img/hero.png', alt: 'M20 New Arrivals', link: '/shop' },
-];
-
 const OfferCarousel = () => {
-  const [slides, setSlides] = useState(DEFAULT_SLIDES);
+  const [slides, setSlides] = useState([]);
   const [current, setCurrent] = useState(0);
   const navigate = useNavigate();
   const { isRTL } = useLanguage();
@@ -95,6 +90,8 @@ const OfferCarousel = () => {
     navigate(link || '/shop');
   };
 
+  if (total === 0) return null;
+
   return (
     <section className="relative w-full bg-white overflow-hidden border-b border-slate-200/80">
       <div className="relative w-full overflow-hidden">
@@ -116,7 +113,7 @@ const OfferCarousel = () => {
                 className={isActive ? 'w-full h-auto block m20-slide-settle' : 'w-full h-full object-contain object-center block'}
                 onError={(e) => {
                   e.target.onerror = null;
-                  e.target.src = '/img/offers.png';
+                  e.target.style.display = 'none';
                 }}
               />
             </div>
