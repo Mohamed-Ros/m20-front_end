@@ -19,6 +19,7 @@ import OrderTrackingPage from './pages/OrderTrackingPage';
 import AccountPage from './pages/AccountPage';
 import LoginPage from './pages/LoginPage';
 import FloatingWhatsApp from './components/FloatingWhatsApp';
+import InstallPrompt from './components/InstallPrompt';
 import { captureAttribution } from './utils/attribution';
 import { initTracking, trackPageView } from './utils/tracking';
 import { getPublicSettings } from './services/api';
@@ -122,6 +123,7 @@ function AppContent() {
 
       {/* Floating WhatsApp Action Button */}
       <FloatingWhatsApp />
+      <InstallPrompt />
     </div>
   );
 }
