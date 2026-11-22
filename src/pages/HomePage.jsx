@@ -35,6 +35,8 @@ const HomePage = () => {
     }
   };
 
+  const homeProducts = homeData?.featuredProducts?.length ? homeData.featuredProducts : homeData?.newArrivals || [];
+
   const seoTitle = lang === 'ar'
     ? 'دار M20 للعطور الفاخرة • عطور نيش مصرية أصلية'
     : 'M20 | Signature Haute Parfumerie • Fine Artisanal Fragrances';
@@ -57,10 +59,10 @@ const HomePage = () => {
       <OfferCarousel />
 
       {/* 3D Product Showcase Slider */}
-      <ProductShowcase3D products={homeData?.featuredProducts} />
+      <ProductShowcase3D products={homeProducts} />
 
       {/* Viral / trending picks 3-column grid */}
-      <MostWanted products={homeData?.featuredProducts} />
+      <MostWanted products={homeProducts} />
 
       {/* Special Offers Banner */}
       <OffersSection offers={homeData?.offers} />

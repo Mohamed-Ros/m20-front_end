@@ -1,129 +1,88 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, ArrowLeft } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
+import { getProducts } from '../services/api';
 import Reveal from './Reveal';
 
-const FRAGRANCES = [
-  {
-    id: 'crush',
-    name: 'CRUSH',
-    image: '/img/m20-crush-bottle.jpg',
-    accent: '#FF9D00',
-    videoTime: 1.5,
-    headlineEn: 'Warm amber, spiced citrus, and magnetic evening calm.',
-    headlineAr: 'دفء العنبر والحمضيات المتبّلة بحضور مسائي آسر.',
-    descEn:
-      'Designed to leave an indelible impression—luminous golden resin wrapped in smooth woody depth.',
-    descAr:
-      'صُمم ليترك أثراً لا يُنسى؛ خلاصة عنبرية ذهبية ناعمة تمتزج بعمق الأخشاب الهادئة.',
-    notesEn: 'Warm Amber • Spiced Citrus • Cedarwood',
-    notesAr: 'عنبر دافئ • حمضيات ناعمة • خشب الأرز',
-  },
-  {
-    id: 'crown',
-    name: 'CROWN',
-    image: '/img/m20-crown-bottle.jpg',
-    accent: '#D4A853',
-    videoTime: 5.2,
-    headlineEn: 'Refined golden radiance crafted with regal restraint.',
-    headlineAr: 'إشراقة ذهبية متزنة تعكس الفخامة الملكية الهادئة.',
-    descEn:
-      'A poised signature composition balancing sunlit bergamot, honeyed woods, and crisp white musk.',
-    descAr:
-      'توليفة راقية توازن بين انتعاش البرغموت الذهبي ودفء الأخشاب العسلية والمسك الأبيض.',
-    notesEn: 'Golden Bergamot • Honeyed Woods • White Musk',
-    notesAr: 'برغموت ذهبي • أخشاب دافئة • مسك أبيض',
-  },
-  {
-    id: 'bloom',
-    name: 'BLOOM',
-    image: '/img/m20-bloom-bottle.jpg',
-    accent: '#D68C9B',
-    videoTime: 8.2,
-    headlineEn: 'Velvet botanical petals suspended in morning stillness.',
-    headlineAr: 'بتلات زهرية مخملية في سكون الصباح النقي.',
-    descEn:
-      'Delicate rose and white jasmine softened by powdery iris for effortless, timeless elegance.',
-    descAr:
-      'تناغم رقيق بين الورد الدمشقي والياسمين الأبيض مع لمسة ناعمة من زهرة السوسن.',
-    notesEn: 'Velvet Rose • White Jasmine • Soft Iris',
-    notesAr: 'ورد مخملي • ياسمين أبيض • سوسن ناعم',
-  },
-  {
-    id: 'night',
-    name: 'NIGHT',
-    image: '/img/m20-night-bottle.jpg',
-    accent: '#3A7BD5',
-    videoTime: 11.2,
-    headlineEn: 'Deep nocturnal clarity etched in cool indigo and oud.',
-    headlineAr: 'صفاء ليلي عميق يجمع هدوء الأزرق الداكن وعمق العود.',
-    descEn:
-      'Crisp lavender and crushed cardamom descending into smoky vetiver and dark balsamic woods.',
-    descAr:
-      'افتتاحية من الخزامى والهيل المطحون تستقر على قاعدة من نجيل الهند والأخشاب الداكنة.',
-    notesEn: 'Nocturnal Lavender • Cardamom • Smoky Vetiver',
-    notesAr: 'خزامى ليلي • هيل • نجيل الهند',
-  },
-  {
-    id: 'cloud',
-    name: 'CLOUD',
-    image: '/img/m20-cloud-bottle.jpg',
-    accent: '#C4B59B',
-    videoTime: 14.0,
-    headlineEn: 'Weightless cashmere warmth with sheer mineral clarity.',
-    headlineAr: 'دفء كشميري خفيف بنقاء شفاف يشبه السحاب.',
-    descEn:
-      'Airy sandalwood and whipped vanilla cocooned in clean skin-musk for quiet everyday poise.',
-    descAr:
-      'خشب الصندل الهوائي ولمسات الفانيليا الناعمة مع مسك هادئ يناسب كل لحظة.',
-    notesEn: 'Whipped Vanilla • Sandalwood • Sheer Musk',
-    notesAr: 'فانيليا ناعمة • خشب الصندل • مسك شفاف',
-  },
-  {
-    id: 'cherry',
-    name: 'CHERRY',
-    image: '/img/m20-cherry-bottle.jpg',
-    accent: '#9B2C3E',
-    videoTime: 16.5,
-    headlineEn: 'Rich dark fruit tempered by toasted tonka and almond.',
-    headlineAr: 'عمق الكرز الداكن الممزوج بدفء التونكا واللوز المحمّص.',
-    descEn:
-      'Lush ruby cherry meets roasted almond and warm Peru balsam for a captivating velvet trail.',
-    descAr:
-      'فاكهة الكرز الياقوتية تلتقي باللوز المحمّص وبلسم البيرو لإطلالة مخملية جذابة.',
-    notesEn: 'Ruby Cherry • Toasted Almond • Tonka Bean',
-    notesAr: 'كرز ياقوتي • لوز محمّص • حبوب التونكا',
-  },
+// The signature film is one fixed video where six bottles appear in sequence.
+// Only the timing + accent colour per slot lives here; ALL text and images come from the real catalog.
+const FILM_SLOTS = [
+  { slug: 'crush', videoTime: 1.5, accent: '#FF9D00' },
+  { slug: 'crown', videoTime: 5.2, accent: '#D4A853' },
+  { slug: 'bloom', videoTime: 8.2, accent: '#D68C9B' },
+  { slug: 'night', videoTime: 11.2, accent: '#3A7BD5' },
+  { slug: 'cloud', videoTime: 14.0, accent: '#C4B59B' },
+  { slug: 'cherry', videoTime: 16.5, accent: '#9B2C3E' },
 ];
+
+const productImage = (p) =>
+  p?.mainImage?.url || p?.images?.find((i) => i.role === 'main')?.url || p?.images?.[0]?.url || '/img/product.png';
+
+const notesLine = (p) =>
+  ['top', 'heart', 'base']
+    .flatMap((k) => (Array.isArray(p?.notes?.[k]) ? p.notes[k] : []))
+    .filter(Boolean)
+    .slice(0, 4)
+    .join(' • ');
 
 /**
  * Editorial Signature Film Section showcasing the custom 3D cinematic film
  * where all 6 M20 perfumes transform sequentially in a luxury studio setting.
  */
 const SignatureFilmSection = () => {
-  const { lang, isRTL } = useLanguage();
+  const { lang, isRTL, translateProduct } = useLanguage();
   const [activeIndex, setActiveIndex] = useState(0);
+  const [catalog, setCatalog] = useState([]);
   const videoRef = useRef(null);
 
-  const total = FRAGRANCES.length;
-  const activeItem = FRAGRANCES[activeIndex];
+  useEffect(() => {
+    let alive = true;
+    getProducts()
+      .then((list) => alive && setCatalog(Array.isArray(list) ? list : []))
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, []);
 
-  // Track video playback time to sync active perfume copy and thumbnail indicators
+  // Only products that really exist (and are active) appear in the film section
+  const FRAGRANCES = FILM_SLOTS.map((slot, slotIdx) => {
+    const raw = catalog.find((p) => String(p.slug || '').toLowerCase() === slot.slug && p.active !== false);
+    if (!raw) return null;
+    const p = translateProduct(raw);
+    return {
+      id: slot.slug,
+      slotIdx,
+      name: p.name,
+      slug: raw.slug,
+      image: productImage(raw),
+      accent: slot.accent,
+      videoTime: slot.videoTime,
+      headline: (raw.shortDescription || '').trim(),
+      desc: (raw.description || '').trim(),
+      notes: notesLine(p),
+    };
+  }).filter(Boolean);
+
+  const total = FRAGRANCES.length;
+  const activeItem = FRAGRANCES[Math.min(activeIndex, Math.max(total - 1, 0))];
+
+  // Track video playback time to sync the active perfume with the film
   const handleTimeUpdate = () => {
     const video = videoRef.current;
-    if (!video) return;
+    if (!video || total === 0) return;
     const t = video.currentTime;
 
-    let idx = 0;
-    if (t < 3.8) idx = 0;       // CRUSH
-    else if (t < 6.8) idx = 1;  // CROWN
-    else if (t < 9.8) idx = 2;  // BLOOM
-    else if (t < 12.8) idx = 3; // NIGHT
-    else if (t < 15.2) idx = 4; // CLOUD
-    else idx = 5;               // CHERRY
+    let slot = 5;
+    if (t < 3.8) slot = 0;
+    else if (t < 6.8) slot = 1;
+    else if (t < 9.8) slot = 2;
+    else if (t < 12.8) slot = 3;
+    else if (t < 15.2) slot = 4;
 
-    if (idx !== activeIndex) {
+    const idx = FRAGRANCES.findIndex((f) => f.slotIdx === slot);
+    if (idx !== -1 && idx !== activeIndex) {
       setActiveIndex(idx);
     }
   };
@@ -137,6 +96,8 @@ const SignatureFilmSection = () => {
       }
     }
   };
+
+  if (total === 0 || !activeItem) return null;
 
   return (
     <section className="bg-[#FFFFFF] border-y border-slate-200/80 py-14 md:py-20 overflow-hidden">
@@ -167,16 +128,20 @@ const SignatureFilmSection = () => {
             {/* Dynamic Headline & Description */}
             <div key={activeItem.id} className="space-y-3 min-h-[125px] transition-opacity duration-500">
               <h2 className="text-2xl sm:text-3xl lg:text-[2.1rem] font-serif text-[#174F43] leading-snug tracking-tight">
-                {lang === 'ar' ? activeItem.headlineAr : activeItem.headlineEn}
+                {activeItem.headline || activeItem.name}
               </h2>
 
-              <p className="text-sm text-slate-600 font-light leading-relaxed">
-                {lang === 'ar' ? activeItem.descAr : activeItem.descEn}
-              </p>
+              {activeItem.desc && activeItem.desc !== activeItem.headline && (
+                <p className="text-sm text-slate-600 font-light leading-relaxed line-clamp-4">
+                  {activeItem.desc}
+                </p>
+              )}
 
-              <p className="text-[11px] uppercase tracking-[0.2em] text-[#174F43]/75 font-medium pt-0.5">
-                {lang === 'ar' ? activeItem.notesAr : activeItem.notesEn}
-              </p>
+              {activeItem.notes && (
+                <p className="text-[11px] uppercase tracking-[0.2em] text-[#174F43]/75 font-medium pt-0.5">
+                  {activeItem.notes}
+                </p>
+              )}
             </div>
 
             {/* 6 Fragrance Stepper Tabs (Clicking any tab jumps the 3D film to that perfume) */}
@@ -214,7 +179,7 @@ const SignatureFilmSection = () => {
             {/* CTA */}
             <div className="pt-2">
               <Link
-                to={`/shop?search=${encodeURIComponent(activeItem.name.toLowerCase())}`}
+                to={`/product/${activeItem.slug}`}
                 className="inline-flex items-center gap-2.5 bg-[#174F43] hover:bg-[#0F3830] text-white text-xs font-medium uppercase tracking-[0.2em] px-7 py-3.5 transition-all duration-300 group"
               >
                 <span>

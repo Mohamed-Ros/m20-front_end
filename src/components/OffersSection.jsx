@@ -40,6 +40,9 @@ const OffersSection = ({ offers: propOffers }) => {
       ? activeOffer.bannerImage.url
       : '/img/m20-crush-bottle.jpg';
 
+  // No active offers in the dashboard => no section (never show placeholder content)
+  if (featuredOffers.length === 0) return null;
+
   return (
     <section className="bg-[#F4F3EF] py-12 md:py-16 border-t border-slate-200/80">
       <div className="max-w-[1200px] mx-auto px-6">
