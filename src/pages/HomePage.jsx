@@ -40,15 +40,15 @@ const HomePage = () => {
     : 'M20 | Signature Haute Parfumerie • Fine Artisanal Fragrances';
 
   const seoDesc = lang === 'ar'
-    ? 'دار M20 لصناعة العطور الفاخرة في مصر بتوقيع Extrait de Parfum. اكتشف M20 NOIR ورويال فيتيفر وسولاي بلان مع توصيل سريع لكافة المحافظات.'
-    : 'M20 Haute Parfumerie crafts artisan luxury perfumes in Egypt with enduring sillage. Discover M20 NOIR, Royal Vetiver, Velvet Iris, and Imperial Oud with express delivery.';
+    ? 'دار M20 لصناعة العطور الفاخرة في مصر بتوقيع Extrait de Parfum. اكتشف CRUSH وCROWN وNIGHT وBLOOM وCHERRY وCLOUD مع توصيل سريع لكافة المحافظات.'
+    : 'M20 Haute Parfumerie crafts artisan luxury perfumes in Egypt with enduring sillage. Discover CRUSH, CROWN, NIGHT, BLOOM, CHERRY and CLOUD with express delivery across Egypt.';
 
   return (
     <div className="bg-[#F4F3EF]">
       <SEO 
         title={seoTitle}
         description={seoDesc}
-        keywords="عطور M20, برفيوم مصري فاخر, M20 perfumes, luxury fragrances Egypt, eau de parfum Cairo, M20 Noir, best perfume brand Egypt, buy perfume online Egypt"
+        keywords="عطور M20, برفيوم مصري فاخر, M20 perfumes, luxury fragrances Egypt, eau de parfum Cairo, M20 Crush, M20 Crown, M20 Night, best perfume brand Egypt, buy perfume online Egypt"
         schema={homeSchema}
         schemaId="home-website-schema"
       />

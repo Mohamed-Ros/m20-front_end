@@ -3,8 +3,8 @@ import { useLocation } from 'react-router-dom';
 import { useLanguage } from '../context/LanguageContext';
 
 const DEFAULT_TITLE = 'M20 | Signature Haute Parfumerie • عطور M20 الفاخرة';
-const DEFAULT_DESCRIPTION = 'M20 Haute Parfumerie creates artisanal luxury fragrances in Egypt. Discover M20 NOIR, Imperial Oud, Velvet Iris & Soleil Blanc with express delivery across Egypt.';
-const DEFAULT_KEYWORDS = 'عطور M20, برفيوم مصري فاخر, M20 perfumes, luxury fragrances Egypt, eau de parfum Cairo, M20 Noir, عطور نيش مصر, best perfume brand Egypt, buy perfume online Egypt';
+const DEFAULT_DESCRIPTION = 'M20 Haute Parfumerie crafts artisan luxury extrait de parfum in Egypt. Shop CRUSH, CROWN, NIGHT, BLOOM, CHERRY & CLOUD with fast delivery across Egypt. عطور M20 الفاخرة - توصيل لكل مصر.';
+const DEFAULT_KEYWORDS = 'عطور M20, برفيوم مصري فاخر, M20 perfumes, luxury fragrances Egypt, extrait de parfum Egypt, M20 Crush, M20 Crown, M20 Night, M20 Bloom, M20 Cherry, M20 Cloud, عطور نيش مصر, شراء عطور اون لاين مصر';
 const DEFAULT_IMAGE = '/img/hero.png';
 const SITE_NAME = 'M20 Haute Parfumerie';
 
@@ -87,6 +87,7 @@ export const SEO = ({
     setMetaTag('property', 'og:url', currentUrl);
     setMetaTag('property', 'og:image', fullImageUrl);
     setMetaTag('property', 'og:type', type);
+    setMetaTag('property', 'og:image:alt', fullTitle);
     setMetaTag('property', 'og:site_name', SITE_NAME);
     setMetaTag('property', 'og:locale', lang === 'ar' ? 'ar_EG' : 'en_US');
     setMetaTag('property', 'og:locale:alternate', lang === 'ar' ? 'en_US' : 'ar_EG');

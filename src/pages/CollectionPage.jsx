@@ -83,9 +83,9 @@ const CollectionPage = ({ category = 'All', titleKey }) => {
     : (lang === 'ar' ? 'كافة العطور الفاخرة | M20 All Fragrances' : "All Luxury Fragrances | M20");
 
   const seoDesc = category === 'Men'
-    ? "Explore M20 collection of intense masculine fragrances including M20 NOIR, Royal Vetiver & Imperial Oud crafted for lasting presence."
+    ? "Explore M20 men's fragrances: intense extrait de parfum with deep woods and warm amber, crafted in Egypt for lasting presence. Fast delivery across Egypt."
     : category === 'Women'
-    ? "Explore M20 feminine fragrance collection including Soleil Blanc, Velvet Iris & Rose Majesté crafted with rare natural floral essences."
+    ? "Explore M20 women's fragrances: elegant extrait de parfum with rare floral essences, crafted in Egypt for lasting sillage. Fast delivery across Egypt."
     : "Shop the complete catalog of artisanal Extrait de Parfum fragrances by M20 Maison for lasting sillage.";
 
   const collectionSchema = {
