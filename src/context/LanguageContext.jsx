@@ -988,9 +988,24 @@ export const LanguageProvider = ({ children }) => {
       };
     }
 
+    // English mode: use the product's own English content when the admin entered it
+    const en = lang === 'en' ? product.translations?.en : null;
+    const pick = (v, fallback) => (typeof v === 'string' && v.trim() ? v.trim() : fallback);
+    const enNotes = en?.notes || {};
+    const hasEnNotes = ['top', 'heart', 'base'].some((k) => Array.isArray(enNotes[k]) && enNotes[k].length);
+    if (en && hasEnNotes) {
+      localizedNotes = {
+        top: enNotes.top?.length ? enNotes.top : product.notes?.top,
+        heart: enNotes.heart?.length ? enNotes.heart : product.notes?.heart,
+        base: enNotes.base?.length ? enNotes.base : product.notes?.base,
+      };
+    }
+
     return {
       ...product,
-      name: localizedName,
+      name: en ? pick(en.name, localizedName) : localizedName,
+      shortDescription: en ? pick(en.shortDescription, product.shortDescription) : product.shortDescription,
+      description: en ? pick(en.description, product.description) : product.description,
       fragranceFamily: localizedFamily,
       genderLabel: localizedGender,
       notes: localizedNotes,

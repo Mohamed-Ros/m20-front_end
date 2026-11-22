@@ -59,8 +59,8 @@ const SignatureFilmSection = () => {
       image: productImage(raw),
       accent: slot.accent,
       videoTime: slot.videoTime,
-      headline: (raw.shortDescription || '').trim(),
-      desc: (raw.description || '').trim(),
+      headline: (p.shortDescription || '').trim(),
+      desc: (p.description || '').trim(),
       notes: notesLine(p),
     };
   }).filter(Boolean);
