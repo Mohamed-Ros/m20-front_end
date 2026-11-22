@@ -249,7 +249,13 @@ const CheckoutPage = () => {
   const activeFee = deliveryMethod === 'metro_pickup' ? metroPickupFee : effectiveShippingFee;
   // Product discount: do NOT alter product prices when free shipping promo is applied
   const productDiscount = (appliedPromo && !isFreeShippingPromo) ? Math.round(Number(appliedPromo.discountAmount || 0)) : 0;
-  const finalTotal = Math.max(0, cartSubtotal - productDiscount + activeFee);
+  const totalBeforeGatewayFee = Math.max(0, cartSubtotal - productDiscount + activeFee);
+  // Online gateway fee added on top, rounded to the nearest whole EGP (server recalculates the same way)
+  const gatewayPercent = ['fawaterk', 'card'].includes(paymentMethod)
+    ? Number(publicSettings?.payments?.fawaterk?.feePercent ?? 2.4)
+    : 0;
+  const gatewayFee = Math.round(totalBeforeGatewayFee * gatewayPercent / 100);
+  const finalTotal = totalBeforeGatewayFee + gatewayFee;
 
   const handleApplyPromo = async (e) => {
     if (e) e.preventDefault();
@@ -1283,6 +1289,13 @@ const CheckoutPage = () => {
                   <span className="font-medium text-[#174F43]">
                     {metroPickupFee === 0 ? t.checkout.free : formatPrice(metroPickupFee)}
                   </span>
+                </div>
+              )}
+
+              {gatewayFee > 0 && (
+                <div className="flex justify-between text-slate-600">
+                  <span>{lang === 'ar' ? `رسوم بوابة الدفع (${gatewayPercent}%)` : `Payment gateway fee (${gatewayPercent}%)`}</span>
+                  <span className="font-medium text-[#174F43]">{formatPrice(gatewayFee)}</span>
                 </div>
               )}
 
