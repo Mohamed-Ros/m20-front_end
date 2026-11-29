@@ -422,15 +422,18 @@ const ProductDetailPage = () => {
 
           {/* ===== Gallery (sticky on desktop) ===== */}
           <div className="lg:col-span-7 space-y-6">
-            <div className="relative aspect-square bg-[#E9E8E6] overflow-hidden">
-              <span className="absolute top-4 start-4 z-10 bg-[#174F43] text-white text-xs font-semibold tracking-[0.2em] uppercase px-3 py-1.5">
+            <div className="space-y-3">
+            <div className="flex items-center justify-between gap-3">
+              <span className="bg-[#174F43] text-white text-xs font-semibold tracking-[0.2em] uppercase px-3 py-1.5">
                 {mainImage?.label || product.fragranceFamily || t('productDetail.concentration', 'Extrait de Parfum')}
               </span>
               {discountPct > 0 && (
-                <span className="absolute top-4 end-4 z-10 bg-[#FF9D00] text-[#0F3830] text-sm font-bold px-3 py-1.5" dir="ltr">
+                <span className="bg-[#FF9D00] text-[#0F3830] text-sm font-bold px-3 py-1.5 ms-auto" dir="ltr">
                   -{discountPct}%
                 </span>
               )}
+            </div>
+            <div className="relative aspect-square bg-[#E9E8E6] overflow-hidden">
               <img
                 src={mainImage?.url || productImg}
                 alt={mainImage?.alt || product.name}
@@ -440,6 +443,7 @@ const ProductDetailPage = () => {
                   e.target.src = '/img/product.png';
                 }}
               />
+            </div>
             </div>
 
             {gallery.length > 1 && (
@@ -455,9 +459,6 @@ const ProductDetailPage = () => {
                     aria-label={`Select ${img.label || 'product image'}`}
                   >
                     <img src={img.url} alt={img.alt || `${product.name} ${idx + 1}`} className="w-full h-full object-cover" />
-                    <span className="absolute inset-x-0 bottom-0 bg-white/90 text-[10px] uppercase tracking-wider text-slate-600 py-0.5 text-center truncate">
-                      {img.label}
-                    </span>
                   </button>
                 ))}
               </div>
