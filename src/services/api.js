@@ -50,9 +50,11 @@ export const getProducts = async (params = {}) => {
   }
 };
 
+// Product URLs may carry either the database id or the slug (sitemap, share links, film section)
 export const getProductById = async (id) => {
   try {
-    const res = await API.get(`/products/${id}`);
+    const isObjectId = /^[a-f0-9]{24}$/i.test(String(id));
+    const res = await API.get(isObjectId ? `/products/${id}` : `/products/slug/${encodeURIComponent(id)}`);
     return res.data?.data || null;
   } catch (err) {
     console.error('Error fetching product by ID:', err);
