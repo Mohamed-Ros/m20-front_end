@@ -71,6 +71,12 @@ const CartDrawer = () => {
                   <div className="flex-1">
                     <h4 className="text-xs uppercase font-medium text-[#174F43]">{product.name}</h4>
                     <p className="text-[11px] text-slate-500">{variant?.size || '50ml'}</p>
+                    {item.bundleInstanceId ? (
+                      <p className="text-[11px] text-[#174F43] mt-1.5">
+                        {item.quantity > 1 ? `× ${item.quantity} · ` : ''}
+                        {isRTL ? 'ضمن باقة (حذف أي قطعة يحذف الباقة كاملة)' : 'Part of a bundle (removing one removes the whole bundle)'}
+                      </p>
+                    ) : (
                     <div className={`flex items-center ${isRTL ? 'space-x-reverse space-x-2' : 'space-x-2'} mt-1.5`}>
                       <button
                         onClick={() => updateQuantity(idx, -1)}
@@ -88,6 +94,7 @@ const CartDrawer = () => {
                         +
                       </button>
                     </div>
+                    )}
                   </div>
                   <div className={`${isRTL ? 'text-left' : 'text-right'} space-y-2`}>
                     <span className="text-xs font-semibold text-[#174F43]">

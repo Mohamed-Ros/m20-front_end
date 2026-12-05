@@ -31,7 +31,7 @@ export default function OffersPage() {
   const [offers, setOffers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [addedItemKey, setAddedItemKey] = useState(null);
-  const { addToCart, setIsCartOpen } = useCart();
+  const { addToCart, addBundleToCart, setIsCartOpen } = useCart();
   const { lang, isRTL, formatPrice, translateProduct } = useLanguage();
   const isAr = lang === 'ar';
   const Arrow = isRTL ? ArrowLeft : ArrowRight;
@@ -60,19 +60,23 @@ export default function OffersPage() {
     const itemCount = rawItems.reduce((sum, item) => sum + (item.quantity || 1), 0);
     const pricePerUnit = itemCount > 0 && bundleTotal > 0 ? Math.round(bundleTotal / itemCount) : 0;
 
-    rawItems.forEach((item) => {
+    const lines = rawItems.map((item) => {
       const prod = item.product;
       const variant = (prod.variants || []).find((v) => v.size === item.size) || prod.variants?.[0] || {
         size: item.size || '50ml',
         price: pricePerUnit || 350,
         SKU: `${prod.slug || 'M20'}-${item.size || '50ml'}`,
       };
-      addToCart(prod, { ...variant, price: pricePerUnit > 0 ? pricePerUnit : variant.price, compareAtPrice: variant.price }, item.quantity || 1);
+      return {
+        product: prod,
+        variant: { ...variant, price: pricePerUnit > 0 ? pricePerUnit : variant.price, compareAtPrice: variant.price },
+        quantity: item.quantity || 1,
+      };
     });
+    addBundleToCart(offer._id, lines);
 
     setAddedItemKey(offer._id);
     setTimeout(() => setAddedItemKey(null), 2000);
-    setIsCartOpen(true);
   };
 
   const handleAddPromoProduct = (product, offer, selectedSize = '50ml') => {

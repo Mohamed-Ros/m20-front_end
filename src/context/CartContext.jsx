@@ -28,7 +28,7 @@ export const CartProvider = ({ children }) => {
     const selectedVariant = variant || (product.variants && product.variants[0]) || { size: '100ml', price: product.price || 150 };
     setCart((prevCart) => {
       const existingIndex = prevCart.findIndex(
-        (item) => item.product._id === product._id && item.variant?.size === selectedVariant?.size
+        (item) => !item.bundleInstanceId && item.product._id === product._id && item.variant?.size === selectedVariant?.size
       );
       if (existingIndex > -1) {
         const updated = [...prevCart];
@@ -40,18 +40,51 @@ export const CartProvider = ({ children }) => {
     setIsCartOpen(true);
   };
 
+  // Adds all lines of a bundle offer as one linked group. Lines are never merged
+  // with regular items, so removing the bundle can't affect normal cart lines.
+  const addBundleToCart = (offerId, lines) => {
+    const bundleInstanceId = `${offerId}-${Date.now()}`;
+    setCart((prevCart) => [
+      ...prevCart,
+      ...lines.map(({ product, variant, quantity }) => ({
+        product,
+        variant,
+        quantity,
+        bundleInstanceId,
+      })),
+    ]);
+    setIsCartOpen(true);
+  };
+
+  // Removing any line of a bundle removes the whole bundle, because the
+  // discounted price only applies when all of its items are present.
   const removeFromCart = (index) => {
-    setCart((prev) => prev.filter((_, i) => i !== index));
+    setCart((prev) => {
+      const target = prev[index];
+      if (!target) return prev;
+      if (target.bundleInstanceId) {
+        return prev.filter((item) => item.bundleInstanceId !== target.bundleInstanceId);
+      }
+      return prev.filter((_, i) => i !== index);
+    });
   };
 
   const updateQuantity = (index, delta) => {
     setCart((prev) => {
+      const target = prev[index];
+      if (!target) return prev;
+      // Bundle quantities are fixed; any change attempt just removes the bundle on decrease.
+      if (target.bundleInstanceId) {
+        return delta < 0
+          ? prev.filter((item) => item.bundleInstanceId !== target.bundleInstanceId)
+          : prev;
+      }
       const updated = [...prev];
-      const newQty = updated[index].quantity + delta;
+      const newQty = target.quantity + delta;
       if (newQty <= 0) {
         return prev.filter((_, i) => i !== index);
       }
-      updated[index].quantity = newQty;
+      updated[index] = { ...target, quantity: newQty };
       return updated;
     });
   };
@@ -68,6 +101,7 @@ export const CartProvider = ({ children }) => {
       value={{
         cart,
         addToCart,
+        addBundleToCart,
         removeFromCart,
         updateQuantity,
         clearCart,
