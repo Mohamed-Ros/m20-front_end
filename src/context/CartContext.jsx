@@ -42,15 +42,28 @@ export const CartProvider = ({ children }) => {
 
   // Adds all lines of a bundle offer as one linked group. Lines are never merged
   // with regular items, so removing the bundle can't affect normal cart lines.
-  const addBundleToCart = (offerId, lines) => {
+  // `bundleTotal` is the exact bundle price. It is split across units so the
+  // line totals always add up to exactly that amount (no rounding drift).
+  const addBundleToCart = (offerId, lines, { bundleTotal = 0, name = '' } = {}) => {
     const bundleInstanceId = `${offerId}-${Date.now()}`;
+    // Expand to one entry per unit so the remainder can be spread in whole EGP.
+    const units = lines.flatMap(({ product, variant, quantity }) =>
+      Array.from({ length: quantity || 1 }, () => ({ product, variant }))
+    );
+    const total = Math.round(Number(bundleTotal) || 0);
+    const base = total > 0 && units.length ? Math.floor(total / units.length) : 0;
+    const remainder = total > 0 ? total - base * units.length : 0;
+
     setCart((prevCart) => [
       ...prevCart,
-      ...lines.map(({ product, variant, quantity }) => ({
+      ...units.map(({ product, variant }, i) => ({
         product,
-        variant,
-        quantity,
+        variant: total > 0
+          ? { ...variant, price: base + (i < remainder ? 1 : 0), compareAtPrice: variant.compareAtPrice ?? variant.price }
+          : variant,
+        quantity: 1,
         bundleInstanceId,
+        bundleName: name,
       })),
     ]);
     setIsCartOpen(true);
@@ -96,10 +109,41 @@ export const CartProvider = ({ children }) => {
   const cartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
   const cartSubtotal = cart.reduce((sum, item) => sum + (item.variant?.price || 0) * item.quantity, 0);
 
+  // Display groups: each bundle becomes ONE entry; regular items stay single.
+  const cartGroups = (() => {
+    const groups = [];
+    const bundleMap = new Map();
+    cart.forEach((item, index) => {
+      if (!item.bundleInstanceId) {
+        groups.push({ type: 'item', key: `i-${index}`, item, index, total: (item.variant?.price || 0) * item.quantity });
+        return;
+      }
+      let group = bundleMap.get(item.bundleInstanceId);
+      if (!group) {
+        group = {
+          type: 'bundle',
+          key: item.bundleInstanceId,
+          name: item.bundleName || '',
+          index, // index of first line; removeFromCart removes the whole bundle
+          lines: [],
+          total: 0,
+          original: 0,
+        };
+        bundleMap.set(item.bundleInstanceId, group);
+        groups.push(group);
+      }
+      group.lines.push(item);
+      group.total += (item.variant?.price || 0) * item.quantity;
+      group.original += (item.variant?.compareAtPrice || item.variant?.price || 0) * item.quantity;
+    });
+    return groups;
+  })();
+
   return (
     <CartContext.Provider
       value={{
         cart,
+        cartGroups,
         addToCart,
         addBundleToCart,
         removeFromCart,

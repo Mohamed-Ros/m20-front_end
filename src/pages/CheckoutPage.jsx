@@ -45,7 +45,7 @@ const DEFAULT_PAYMENT_CONFIG = {
 };
 
 const CheckoutPage = () => {
-  const { cart, cartSubtotal, clearCart } = useCart();
+  const { cart, cartGroups, cartSubtotal, clearCart } = useCart();
   const { user } = useAuth();
   const { t, lang, formatPrice } = useLanguage();
   const navigate = useNavigate();
@@ -1139,8 +1139,34 @@ const CheckoutPage = () => {
 
             {/* Quick list */}
             <div className="divide-y divide-slate-200 max-h-48 overflow-y-auto pr-1 rtl:pl-1 rtl:pr-0">
-              {cart.map((item, idx) => (
-                <div key={idx} className="py-2 flex items-center justify-between text-xs">
+              {cartGroups.map((group) => {
+                if (group.type === 'bundle') {
+                  const count = group.lines.reduce((sum, l) => sum + l.quantity, 0);
+                  return (
+                    <div key={group.key} className="py-2 text-xs space-y-1.5">
+                      <div className="flex items-center justify-between">
+                        <p className="font-semibold text-[#174F43]">
+                          <span className="text-[10px] uppercase tracking-widest bg-[#174F43] text-white px-1.5 py-0.5 rounded-sm mx-1">
+                            {lang === 'ar' ? 'باقة' : 'Bundle'}
+                          </span>
+                          {group.name}
+                          <span className="text-[11px] font-normal text-slate-500 mx-1">
+                            ({lang === 'ar' ? `${count} قطع` : `${count} items`})
+                          </span>
+                        </p>
+                        <span className="font-medium text-[#174F43]">{formatPrice(group.total)}</span>
+                      </div>
+                      <ul className="text-[11px] text-slate-500 space-y-0.5 px-2">
+                        {group.lines.map((line, i) => (
+                          <li key={i}>• {line.product?.name} ({line.variant?.size || '50ml'})</li>
+                        ))}
+                      </ul>
+                    </div>
+                  );
+                }
+                const item = group.item;
+                return (
+                <div key={group.key} className="py-2 flex items-center justify-between text-xs">
                   <div className="flex items-center space-x-2.5 rtl:space-x-reverse">
                     <img
                       src={item.product?.images?.[0]?.url || '/img/product.png'}
@@ -1162,7 +1188,8 @@ const CheckoutPage = () => {
                     {formatPrice((item.variant?.price || 0) * item.quantity)}
                   </span>
                 </div>
-              ))}
+                );
+              })}
             </div>
 
             {/* Promo Code Card */}

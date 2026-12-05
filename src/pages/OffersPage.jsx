@@ -69,11 +69,14 @@ export default function OffersPage() {
       };
       return {
         product: prod,
-        variant: { ...variant, price: pricePerUnit > 0 ? pricePerUnit : variant.price, compareAtPrice: variant.price },
+        variant: { ...variant, compareAtPrice: variant.price },
         quantity: item.quantity || 1,
       };
     });
-    addBundleToCart(offer._id, lines);
+    addBundleToCart(offer._id, lines, {
+      bundleTotal,
+      name: offer.title || '',
+    });
 
     setAddedItemKey(offer._id);
     setTimeout(() => setAddedItemKey(null), 2000);

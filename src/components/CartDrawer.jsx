@@ -5,7 +5,7 @@ import { useCart } from '../context/CartContext';
 import { useLanguage } from '../context/LanguageContext';
 
 const CartDrawer = () => {
-  const { cart, removeFromCart, updateQuantity, cartSubtotal, isCartOpen, setIsCartOpen } = useCart();
+  const { cart, cartGroups, removeFromCart, updateQuantity, cartSubtotal, isCartOpen, setIsCartOpen } = useCart();
   const { t, formatPrice, translateProduct, isRTL } = useLanguage();
   const navigate = useNavigate();
 
@@ -52,13 +52,64 @@ const CartDrawer = () => {
               <p className="text-xs text-slate-400 font-light">{t('cart.emptySub', 'Explore our catalog and find your signature fragrance.')}</p>
             </div>
           ) : (
-            cart.map((item, idx) => {
+            cartGroups.map((group) => {
+              if (group.type === 'bundle') {
+                const savings = group.original > group.total ? group.original - group.total : 0;
+                return (
+                  <div key={group.key} className="border border-[#174F43]/30 bg-[#174F43]/[0.03] rounded-sm p-3 space-y-2">
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <span className="text-[10px] uppercase tracking-widest bg-[#174F43] text-white px-1.5 py-0.5 rounded-sm">
+                          {isRTL ? 'باقة' : 'Bundle'}
+                        </span>
+                        {group.name && <h4 className="text-xs font-semibold text-[#174F43] mt-1.5">{group.name}</h4>}
+                      </div>
+                      <button
+                        onClick={() => removeFromCart(group.index)}
+                        className="text-slate-400 hover:text-red-700 transition-colors duration-150 p-1 cursor-pointer"
+                        aria-label="Remove bundle"
+                      >
+                        <Trash2 size={14} strokeWidth={1.5} />
+                      </button>
+                    </div>
+                    <div className="space-y-1.5">
+                      {group.lines.map((line, i) => {
+                        const p = translateProduct(line.product);
+                        return (
+                          <div key={i} className={`flex items-center ${isRTL ? 'space-x-reverse space-x-2' : 'space-x-2'}`}>
+                            <img
+                              src={p.images?.[0]?.url || '/img/product.png'}
+                              alt={p.name}
+                              className="w-9 h-9 object-contain bg-white border border-slate-200 p-0.5 rounded-sm"
+                              onError={(e) => { e.target.onerror = null; e.target.src = '/img/product.png'; }}
+                            />
+                            <span className="text-[11px] uppercase text-[#174F43] flex-1">
+                              {p.name} <span className="text-slate-500 normal-case">({line.variant?.size || '50ml'})</span>
+                            </span>
+                          </div>
+                        );
+                      })}
+                    </div>
+                    <div className="flex items-center justify-between pt-2 border-t border-[#174F43]/15">
+                      <span className="text-[11px] text-slate-500">
+                        {isRTL ? `${group.lines.reduce((s, l) => s + l.quantity, 0)} قطع` : `${group.lines.reduce((s, l) => s + l.quantity, 0)} items`}
+                        {savings > 0 && (
+                          <span className="line-through mx-2">{formatPrice(group.original)}</span>
+                        )}
+                      </span>
+                      <span className="text-xs font-semibold text-[#174F43]">{formatPrice(group.total)}</span>
+                    </div>
+                  </div>
+                );
+              }
+
+              const { item, index: idx } = group;
               const product = translateProduct(item.product);
               const variant = item.variant;
               const imgUrl = product.images?.[0]?.url || '/img/product.png';
 
               return (
-                <div key={idx} className={`flex items-center ${isRTL ? 'space-x-reverse space-x-3' : 'space-x-3'} border-b border-slate-100 pb-3`}>
+                <div key={group.key} className={`flex items-center ${isRTL ? 'space-x-reverse space-x-3' : 'space-x-3'} border-b border-slate-100 pb-3`}>
                   <img
                     src={imgUrl}
                     alt={product.name}
@@ -71,12 +122,6 @@ const CartDrawer = () => {
                   <div className="flex-1">
                     <h4 className="text-xs uppercase font-medium text-[#174F43]">{product.name}</h4>
                     <p className="text-[11px] text-slate-500">{variant?.size || '50ml'}</p>
-                    {item.bundleInstanceId ? (
-                      <p className="text-[11px] text-[#174F43] mt-1.5">
-                        {item.quantity > 1 ? `× ${item.quantity} · ` : ''}
-                        {isRTL ? 'ضمن باقة (حذف أي قطعة يحذف الباقة كاملة)' : 'Part of a bundle (removing one removes the whole bundle)'}
-                      </p>
-                    ) : (
                     <div className={`flex items-center ${isRTL ? 'space-x-reverse space-x-2' : 'space-x-2'} mt-1.5`}>
                       <button
                         onClick={() => updateQuantity(idx, -1)}
@@ -94,7 +139,6 @@ const CartDrawer = () => {
                         +
                       </button>
                     </div>
-                    )}
                   </div>
                   <div className={`${isRTL ? 'text-left' : 'text-right'} space-y-2`}>
                     <span className="text-xs font-semibold text-[#174F43]">
