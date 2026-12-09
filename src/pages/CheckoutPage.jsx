@@ -93,16 +93,19 @@ const CheckoutPage = () => {
         const settings = await getPublicSettings();
         if (settings) {
           setPublicSettings(settings);
-          setPaymentConfig({
-            cod: { 
-              labelEn: 'Cash on Delivery (COD)', 
+          const enabledPayments = {};
+          if (settings.payments?.cod?.enabled !== false) {
+            enabledPayments.cod = {
+              labelEn: 'Cash on Delivery (COD)',
               labelAr: 'الدفع عند الاستلام (COD)',
-              feePercent: 0, 
-              icon: 'banknote', 
+              feePercent: 0,
+              icon: 'banknote',
               instructionsEn: 'Pay securely in cash upon receiving and inspecting your order at your doorstep.',
-              instructionsAr: 'ادفع نقداً بكل أمان عند استلام ومعاينة شحنتك من مندوب التوصيل.' 
-            },
-            vodafone_cash: {
+              instructionsAr: 'ادفع نقداً بكل أمان عند استلام ومعاينة شحنتك من مندوب التوصيل.'
+            };
+          }
+          if (settings.payments?.vodafoneCash?.enabled !== false) {
+            enabledPayments.vodafone_cash = {
               labelEn: 'Vodafone Cash',
               labelAr: 'فودافون كاش',
               number: settings.payments?.vodafoneCash?.number || '01012345678',
@@ -110,8 +113,10 @@ const CheckoutPage = () => {
               icon: 'phone',
               instructionsEn: settings.payments?.vodafoneCash?.instructions || 'Please transfer the exact order amount to our Vodafone Cash wallet and upload your receipt screenshot.',
               instructionsAr: settings.payments?.vodafoneCash?.instructions || 'يرجى تحويل إجمالي المبلغ على محفظة فودافون كاش الرسمية وإرفاق صورة الإشعار.'
-            },
-            instapay: {
+            };
+          }
+          if (settings.payments?.instaPay?.enabled !== false) {
+            enabledPayments.instapay = {
               labelEn: 'InstaPay (IPN)',
               labelAr: 'إنستاباي (InstaPay)',
               account: settings.payments?.instaPay?.account || 'm20.perfumes@instapay',
@@ -119,8 +124,12 @@ const CheckoutPage = () => {
               icon: 'smartphone',
               instructionsEn: settings.payments?.instaPay?.instructions || 'Please transfer the exact amount via InstaPay to the address below and upload your screenshot.',
               instructionsAr: settings.payments?.instaPay?.instructions || 'يرجى تحويل المبلغ عبر إنستاباي وإرفاق لقطة شاشة للتأكيد.'
-            }
-          });
+            };
+          }
+          setPaymentConfig(enabledPayments);
+          setPaymentMethod((current) => (
+            enabledPayments[current] ? current : (Object.keys(enabledPayments)[0] || '')
+          ));
         }
       } catch (e) {
         console.error('Failed to load store settings:', e);
