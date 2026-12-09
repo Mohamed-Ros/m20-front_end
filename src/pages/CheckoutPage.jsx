@@ -111,8 +111,8 @@ const CheckoutPage = () => {
               number: settings.payments?.vodafoneCash?.number || '',
               feePercent: 0,
               icon: 'phone',
-              instructionsEn: settings.payments?.vodafoneCash?.instructions || 'Please transfer the exact order amount to our Vodafone Cash wallet and upload your receipt screenshot.',
-              instructionsAr: settings.payments?.vodafoneCash?.instructions || 'يرجى تحويل إجمالي المبلغ على محفظة فودافون كاش الرسمية وإرفاق صورة الإشعار.'
+              instructionsEn: 'Please transfer the order amount to the wallet number shown below and upload your receipt screenshot.',
+              instructionsAr: 'يرجى تحويل المبلغ إلى رقم المحفظة الموضح أدناه وإرفاق صورة الإشعار.'
             };
           }
           if (settings.payments?.instaPay?.enabled !== false) {
@@ -122,8 +122,8 @@ const CheckoutPage = () => {
               account: settings.payments?.instaPay?.account || '',
               feePercent: 0,
               icon: 'smartphone',
-              instructionsEn: settings.payments?.instaPay?.instructions || 'Please transfer the exact amount via InstaPay to the address below and upload your screenshot.',
-              instructionsAr: settings.payments?.instaPay?.instructions || 'يرجى تحويل المبلغ عبر إنستاباي وإرفاق لقطة شاشة للتأكيد.'
+              instructionsEn: 'Please transfer the amount via InstaPay to the address shown below and upload your confirmation screenshot.',
+              instructionsAr: 'يرجى تحويل المبلغ عبر إنستاباي إلى العنوان الموضح أدناه وإرفاق لقطة شاشة للتأكيد.'
             };
           }
           setPaymentConfig(enabledPayments);
