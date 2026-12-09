@@ -27,7 +27,7 @@ const DEFAULT_PAYMENT_CONFIG = {
   vodafone_cash: { 
     labelEn: 'Vodafone Cash & Wallets', 
     labelAr: 'فودافون كاش والمحافظ الإلكترونية',
-    number: '01012345678', 
+    number: '',
     feePercent: 0, 
     icon: 'phone', 
     instructionsEn: 'Please transfer the exact order amount to our official Vodafone Cash wallet and upload your transfer screenshot below.',
@@ -36,7 +36,7 @@ const DEFAULT_PAYMENT_CONFIG = {
   instapay: { 
     labelEn: 'InstaPay (IPN)', 
     labelAr: 'إنستاباي (InstaPay)',
-    account: 'm20.perfumes@instapay', 
+    account: '',
     feePercent: 0, 
     icon: 'smartphone', 
     instructionsEn: 'Please transfer the exact amount via InstaPay to the address below and upload your transfer confirmation screenshot.',
@@ -108,7 +108,7 @@ const CheckoutPage = () => {
             enabledPayments.vodafone_cash = {
               labelEn: 'Vodafone Cash',
               labelAr: 'فودافون كاش',
-              number: settings.payments?.vodafoneCash?.number || '01012345678',
+              number: settings.payments?.vodafoneCash?.number || '',
               feePercent: 0,
               icon: 'phone',
               instructionsEn: settings.payments?.vodafoneCash?.instructions || 'Please transfer the exact order amount to our Vodafone Cash wallet and upload your receipt screenshot.',
@@ -119,7 +119,7 @@ const CheckoutPage = () => {
             enabledPayments.instapay = {
               labelEn: 'InstaPay (IPN)',
               labelAr: 'إنستاباي (InstaPay)',
-              account: settings.payments?.instaPay?.account || 'm20.perfumes@instapay',
+              account: settings.payments?.instaPay?.account || '',
               feePercent: 0,
               icon: 'smartphone',
               instructionsEn: settings.payments?.instaPay?.instructions || 'Please transfer the exact amount via InstaPay to the address below and upload your screenshot.',
